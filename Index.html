@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="km" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok Auto-Clipper & Publisher Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">✂️</div>
+        <div>
+          <h1 class="brand-title">TikTok <span class="gradient-text">Auto-Clipper</span></h1>
+          <p class="brand-subtitle">កាត់វីដេអូជាភាគខ្លីៗ 9:16 និងភ្ជាប់ផុសទៅ TikTok</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="open-settings-btn" class="btn btn-ghost" type="button">ការកំណត់</button>
+        <button id="tiktok-connect-btn" class="btn btn-light" type="button">
+          <span id="connect-btn-text">ភ្ជាប់ TikTok</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Upload Zone -->
+    <section id="upload-section" class="card upload-card">
+      <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="ជ្រើសរើសវីដេអូ">
+        <input id="video-input" type="file" accept="video/*" hidden />
+        <div class="drop-icon">🎬</div>
+        <h2>បង្ហោះវីដេអូវែងរបស់អ្នកនៅទីនេះ</h2>
+        <p>អូស និងទម្លាក់ឯកសារវីដេអូ (MP4, MOV, WebM) ឬចុចដើម្បីជ្រើសរើស។</p>
+        <button id="pick-file-btn" class="btn btn-primary" type="button">ជ្រើសរើសវីដេអូ</button>
+      </div>
+    </section>
+
+    <!-- Studio Workspace -->
+    <section id="studio-workspace" class="workspace hidden">
+      <!-- Control Bar -->
+      <div class="card control-bar">
+        <div class="source-meta">
+          <div class="source-badge">🎞️</div>
+          <div>
+            <div class="source-title-row">
+              <strong id="source-filename">video.mp4</strong>
+              <button id="reset-btn" class="link-btn" type="button">ប្តូរវីដេអូ</button>
+            </div>
+            <p class="muted">
+              រយៈពេល៖ <span id="source-duration">00:00</span> •
+              ទំហំដើម៖ <span id="source-resolution">0x0</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="segmented" id="duration-group">
+            <button type="button" data-dur="15" class="seg-btn">15s</button>
+            <button type="button" data-dur="30" class="seg-btn active">30s</button>
+            <button type="button" data-dur="60" class="seg-btn">60s</button>
+            <input id="custom-duration-input" type="number" min="5" max="180" value="30" aria-label="វិនាទី" />
+          </div>
+
+          <div class="segmented">
+            <button type="button" id="frame-blur-btn" class="seg-btn active">9:16 ផ្ទៃព្រាល</button>
+            <button type="button" id="frame-crop-btn" class="seg-btn">9:16 កាត់ពេញ</button>
+          </div>
+
+          <button id="publish-all-btn" class="btn btn-primary" type="button">
+            ផុសទាំងអស់ (<span id="total-clips-badge">0</span>)
+          </button>
+        </div>
+
+        <div id="batch-progress-wrapper" class="batch-progress hidden">
+          <div class="progress-meta">
+            <span id="batch-status-text">កំពុងដំណើរការ...</span>
+            <span id="batch-percent-text">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="batch-progress-bar" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two Columns -->
+      <div class="studio-grid">
+        <!-- Preview & Metadata -->
+        <aside class="card preview-panel">
+          <div class="panel-head">
+            <span class="live-tag"><span class="dot"></span> 9:16 Preview</span>
+            <span id="active-clip-badge" class="chip">ភាគទី 1</span>
+          </div>
+
+          <div class="phone-frame">
+            <canvas id="preview-canvas" width="720" height="1280"></canvas>
+            <div class="phone-overlay">
+              <div class="overlay-top">
+                <span id="overlay-part-badge" class="part-pill">ភាគទី 1</span>
+              </div>
+              <div class="overlay-bottom">
+                <p id="overlay-username" class="overlay-user">@khmer_creator</p>
+                <p id="overlay-caption" class="overlay-caption">ចំណងជើងវីដេអូ</p>
+              </div>
+            </div>
+            <button id="play-pause-btn" class="play-btn" type="button" aria-label="ចាក់ ឬផ្អាក">▶</button>
+          </div>
+
+          <div class="scrubber-wrap">
+            <div class="scrubber-times">
+              <span id="clip-current-time">00:00</span>
+              <span id="clip-end-time">00:30</span>
+            </div>
+            <input id="clip-scrubber" type="range" min="0" max="100" step="0.1" value="0" />
+          </div>
+
+          <div class="form-stack">
+            <label class="field">
+              <span>ចំណងជើង (Caption)</span>
+              <textarea id="clip-caption-input" rows="2"></textarea>
+            </label>
+
+            <div class="form-row">
+              <label class="field">
+                <span>Hashtags</span>
+                <input id="clip-hashtags-input" type="text" value="#fyp #khmer #ភាគខ្លី #tiktokkh" />
+              </label>
+              <label class="field">
+                <span>ម៉ោងកំណត់ផុស</span>
+                <input id="clip-schedule-input" type="datetime-local" />
+              </label>
+            </div>
+
+            <div class="meta-footer">
+              <label class="checkbox">
+                <input id="burn-part-label" type="checkbox" checked />
+                <span>បង្ហាញ «ភាគទី...» លើវីដេអូ</span>
+              </label>
+              <button id="apply-all-btn" class="link-btn" type="button">អនុវត្តទៅគ្រប់ភាគ</button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Clips List -->
+        <section class="clips-panel">
+          <div class="card list-header">
+            <h3>បញ្ជីភាគដែលកាត់រួច (<span id="clips-count-label">0</span>)</h3>
+            <span class="muted">ចន្លោះផុស៖ ៣០ នាទីម្តង</span>
+          </div>
+          <div id="clips-container" class="clips-list"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <video id="hidden-source-video" class="hidden" playsinline crossorigin="anonymous"></video>
+
+  <!-- Render Modal -->
+  <div id="render-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card center">
+      <h3>កំពុងបម្លែងវីដេអូ 9:16...</h3>
+      <p class="muted">សូមកុំបិទផ្ទាំងនេះ រហូតដល់បញ្ចប់។</p>
+      <div class="progress-track">
+        <div id="render-progress-bar" class="progress-fill"></div>
+      </div>
+      <div class="progress-meta">
+        <span id="render-time-status">0.0s / 0.0s</span>
+        <span id="render-percent">0%</span>
+      </div>
+      <button id="cancel-render-btn" class="btn btn-ghost" type="button">បោះបង់</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>ការកំណត់ Backend & TikTok</h3>
+        <button id="close-settings-btn" class="icon-btn" type="button">✕</button>
+      </div>
+
+      <div class="form-stack">
+        <label class="field">
+          <span>Backend URL (Node.js OAuth Server)</span>
+          <input id="backend-url-input" type="url" value="http://localhost:3000" />
+        </label>
+
+        <label class="field">
+          <span>ភាពឯកជននៃការផុស (Privacy Level)</span>
+          <select id="privacy-level-select">
+            <option value="SELF_ONLY">ឯកជន / Draft (SELF_ONLY)</option>
+            <option value="MUTUAL_FOLLOW_FRIENDS">មិត្តភក្តិ (MUTUAL_FOLLOW_FRIENDS)</option>
+            <option value="PUBLIC_TO_EVERYONE">សាធារណៈ (PUBLIC_TO_EVERYONE)</option>
+          </select>
+        </label>
+
+        <div class="status-box" id="connection-status-box">
+          ស្ថានភាពគណនី៖ <strong>មិនទាន់ភ្ជាប់</strong>
+        </div>
+
+        <div class="modal-actions">
+          <button id="disconnect-tiktok-btn" class="btn btn-ghost" type="button">ផ្តាច់គណនី</button>
+          <button id="save-settings-btn" class="btn btn-primary" type="button">រក្សាទុក</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
